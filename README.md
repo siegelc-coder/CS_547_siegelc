@@ -1,6 +1,6 @@
 # CS 470/547: Computer Vision and Image Processing
 ***Fall 2026***  
-***Author: YOUR NAME HERE***  
+***Author: Christopher J. Siegel***  
 ***Original Author: Dr. Michael J. Reale***  
 ***SUNY Polytechnic Institute*** 
 
