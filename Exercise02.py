@@ -42,13 +42,6 @@ def main():
 
                 cv2.imshow("MY EYES", resize_frame)
 
-
-
-
-
-
-
-
                 frame_cnt = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
                 frame_index = int(capture.get(cv2.CAP_PROP_POS_FRAMES))
                 if frame_cnt != -1 and frame_cnt == frame_index:
