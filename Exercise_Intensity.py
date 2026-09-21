@@ -13,6 +13,8 @@ import timm #
 import torchvision #
 import matplotlib.pyplot as plt
 from enum import Enum
+#from torch import nn
+#from torchvision.transforms import v
 
 class IntTransform(Enum):
     ORIGINAL = "Original"
@@ -57,7 +59,7 @@ def do_transform(image, chosenT,
         output = lut[image]
         transform = lut
     elif chosenT ==IntTransform.HISTEQUAL:
-            output = cv2.equalizer
+            output = cv2.equalizeHist(image)
             hist, _ = np.histogram(image, bins=256, range=[0,256])
             hist = hist / np.sum(hist)
             cdf = np.cumsum(hist)
@@ -144,9 +146,15 @@ def main():
         print(index, "-", item.value)
     chosenT = list(IntTransform)[int(input("Enter choice: "))] 
     
+    #modular wip
+    #conv_layer = nn.Conv2d(in_channels=3, out_channels=1, kernel_size=1,bias=False)
+    #model = nn.Sequential(conv_layer)
+    #print(model)
+
+
     # histogram plots
-    hist_fig, hist_bars = create_histrogram_plot(np.zeros((100,100), dtype="uint8"))
-    out_hist_fig, out_hist_bars = create_histrogram_plot(np.zeros((100,100), dtype="uint8"))
+    hist_fig, hist_bars = create_histrogram_plot(np.zeros((100,100)),"input")
+    out_hist_fig, out_hist_bars = create_histrogram_plot(np.zeros((100,100)),"output")
         
     plt.ion()
     fig, fill, line = create_transform_plot(np.arange(256, dtype="uint8"))
