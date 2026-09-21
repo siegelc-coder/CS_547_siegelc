@@ -13,8 +13,8 @@ import timm #
 import torchvision #
 import matplotlib.pyplot as plt
 from enum import Enum
-#from torch import nn
-#from torchvision.transforms import v
+from torch import nn
+from torchvision.transforms import v2
 
 class IntTransform(Enum):
     ORIGINAL = "Original"
@@ -146,17 +146,19 @@ def main():
         print(index, "-", item.value)
     chosenT = list(IntTransform)[int(input("Enter choice: "))] 
     
-    #modular wip
-    #conv_layer = nn.Conv2d(in_channels=3, out_channels=1, kernel_size=1,bias=False)
-    #model = nn.Sequential(conv_layer)
-    #print(model)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    conv_layer = nn.Conv2d(in_channels=3, out_channels=1, kernel_size=1, bias=False)
+    model = nn.Sequential(conv_layer).to(device)
+    print(model)
 
-
+    loss_fn = nn.MSELoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+    plt.ion()
+    
     # histogram plots
     hist_fig, hist_bars = create_histogram_plot(np.zeros((100,100)),"input")
     out_hist_fig, out_hist_bars = create_histogram_plot(np.zeros((100,100)),"output")
-        
-    plt.ion()
+    
     fig, fill, line = create_transform_plot(np.arange(256, dtype="uint8"))
     
     
@@ -195,15 +197,33 @@ def main():
                 capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
                 
             piecePoints[1][1] = py
-                
+
             grayscale = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+            color = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+            model.train()
+            optimizer.zero_grad()
+
+            rgb_tensor = torch.from_numpy(color.astype(np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0).to(device)
+            target_tensor = torch.from_numpy(grayscale.astype(np.float32) / 255.0).unsqueeze(0).unsqueeze(0).to(device)
+
+            pred_output = model(rgb_tensor)
+            loss = loss_fn(pred_output, target_tensor)
+            loss.backward()
+            optimizer.step()
+
+            out_image = pred_output.detach().cpu().numpy()[0, 0]
+            out_image = np.clip(out_image * 255.0, 0, 255).astype(np.uint8)
+            out_image = cv2.cvtColor(out_image, cv2.COLOR_GRAY2BGR)
+
             output, transform = do_transform(grayscale, chosenT,
                                              piecePoints=piecePoints)
-    
+
             # Show the image
             cv2.imshow(windowName, grayscale)
             cv2.imshow("Transformed", output)
-            update_transform_plot(transform, fig, fill, line)  
+            cv2.imshow("Grayscale Model", out_image)
+            update_transform_plot(transform, fig, fill, line)
             update_histogram_plot(image, hist_fig, hist_bars)
             update_histogram_plot(output, out_hist_fig, out_hist_bars)
                 
