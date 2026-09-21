@@ -14,3 +14,9 @@ Image(s) will be displayed until a key is hit.
 ### Exercise02
 
 A simple exercise tht shows off NumPy/OpenCV code
+
+### ProfExercise02
+
+A simple exercise that shows off NumPy/OpenCV code (the professor version :).
+
+
