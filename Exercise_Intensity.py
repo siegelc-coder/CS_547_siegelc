@@ -19,6 +19,7 @@ class IntTransform(Enum):
     NEGATIVE = "Negative"
     SLICE = "Intensity Slicing"
     PIECEWISE = "Piecewise Linear"
+    HISTEQUAL = "Histogram Equalization"
     
 def do_transform(image, chosenT, 
                  sliceMin=100, sliceMax=150,
@@ -55,7 +56,14 @@ def do_transform(image, chosenT,
         
         output = lut[image]
         transform = lut
-                
+    elif chosenT ==IntTransform.HISTEQUAL:
+            output = cv2.equalizer
+            hist, _ = np.histogram(image, bins=256, range=[0,256])
+            hist = hist / np.sum(hist)
+            cdf = np.cumsum(hist)
+            transform = 255 * cdf
+            transform = np.clip(np.round(transform),0,255).astype("uint8")
+            
     return output, transform
 
 def create_transform_plot(transform, title="Transformation"):
@@ -89,19 +97,18 @@ def create_histrogram_plot(image, title="Histogram"):
     bars = subfig.bar(x_values, counts, color='black', width=1.0)
     subfig.set_xlim([-5, 260])
     subfig.set_xlabel("Intensity")
-    subfig.set_title(plt.title)
+    subfig.set_title(title)
     return fig, bars
-    
+
+
 def update_histogram_plot(image, fig, bars):
     counts, _ = np.histogram(image.flatten(), bins=256, range=(0, 256))
     for count, bar in zip(counts, bars):
-    bar.set_height(count)
+        bar.set_height(count)
     fig.canvas.draw()
     fig.canvas.flush_events()
     
-    # histogram plots
-    hist_fig, hist_bars = create_histogram_plot(np.zeros((100,100), dtype="uint8"))
-    out_hist_fig, out_hist_bars = create_histogram_plot(np.zeros((100,100), dtype="uint8"))
+    
 
 ###############################################################################
 # MAIN
@@ -137,11 +144,14 @@ def main():
         print(index, "-", item.value)
     chosenT = list(IntTransform)[int(input("Enter choice: "))] 
     
-    
+    # histogram plots
+    hist_fig, hist_bars = create_histrogram_plot(np.zeros((100,100), dtype="uint8"))
+    out_hist_fig, out_hist_bars = create_histrogram_plot(np.zeros((100,100), dtype="uint8"))
+        
     plt.ion()
     fig, fill, line = create_transform_plot(np.arange(256, dtype="uint8"))
     
-    hist_fig, hist_bars = create_histrogram_plot(np.zeros((1,1), dtype="uint8"))
+    
     piecePoints=[[0,0], [127,50], 
                  [150,200], [255,255]]
     py = 50
