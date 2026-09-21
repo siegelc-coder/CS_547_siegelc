@@ -15,8 +15,9 @@ Image(s) will be displayed until a key is hit.
 
 A simple exercise tht shows off NumPy/OpenCV code
 
+### Exercise03
+Various experiments with intensity transformations.
+
 ### ProfExercise02
 
 A simple exercise that shows off NumPy/OpenCV code (the professor version :).
-
-
