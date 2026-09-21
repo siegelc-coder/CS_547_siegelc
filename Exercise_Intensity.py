@@ -98,6 +98,10 @@ def update_histogram_plot(image, fig, bars):
     bar.set_height(count)
     fig.canvas.draw()
     fig.canvas.flush_events()
+    
+    # histogram plots
+    hist_fig, hist_bars = create_histogram_plot(np.zeros((100,100), dtype="uint8"))
+    out_hist_fig, out_hist_bars = create_histogram_plot(np.zeros((100,100), dtype="uint8"))
 
 ###############################################################################
 # MAIN
@@ -136,7 +140,8 @@ def main():
     
     plt.ion()
     fig, fill, line = create_transform_plot(np.arange(256, dtype="uint8"))
-        
+    
+    hist_fig, hist_bars = create_histrogram_plot(np.zeros((1,1), dtype="uint8"))
     piecePoints=[[0,0], [127,50], 
                  [150,200], [255,255]]
     py = 50
@@ -180,7 +185,9 @@ def main():
             # Show the image
             cv2.imshow(windowName, grayscale)
             cv2.imshow("Transformed", output)
-            update_transform_plot(transform, fig, fill, line)     
+            update_transform_plot(transform, fig, fill, line)  
+            update_histogram_plot(image, hist_fig, hist_bars)
+            update_histogram_plot(output, out_hist_fig, out_hist_bars)
                 
             
             # Wait 30 milliseconds, and grab any key presses
