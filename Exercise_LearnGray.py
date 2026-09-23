@@ -97,7 +97,7 @@ def main():
             model.train()
             data_input = data_input.to(device)
             desired_output = desired_output.to(device)
-            pred_output = model(data_input)\
+            pred_output = model(data_input)
             loss = loss_fn(pred_output, desired_output)
             loss.backward()
             optimizer.step()
