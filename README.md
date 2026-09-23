@@ -15,9 +15,10 @@ Image(s) will be displayed until a key is hit.
 
 A simple exercise tht shows off NumPy/OpenCV code
 
-### Exercise03
-Various experiments with intensity transformations.
+### Exercise_Intensity
 
-### ProfExercise02
+A basic demo of intensity transformations.
 
-A simple exercise that shows off NumPy/OpenCV code (the professor version :).
+### Exercise_LearnGray
+
+Uses NN to learn grayscale transform.
