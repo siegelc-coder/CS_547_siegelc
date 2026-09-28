@@ -165,6 +165,48 @@ def get_hist_equalize_transform(image, do_stretching=False):
 
     return np.round(lut).astype(np.uint8)
 
+def get_piecewise_linear_transform(points):
+    """
+    The "get_piecewise_linear_transform" function creates a LUT from piecewise-linear control points.
+
+    The function's parameter is "points" (a list of input and output intensity pairs).
+
+    The function returns a 256-entry uint8 LUT with values clipped to [0, 255] and rounded to the nearest integer.
+    """
+
+    if not points:
+        return np.arange(256, dtype=np.uint8)
+
+    # sort the stored points by input intensity.
+    sorted_points = sorted(
+        points,
+        key=lambda p: p[0]
+    )
+
+    r_coords, s_coords = zip(*sorted_points)
+
+    r_inputs = np.arange(
+        256,
+        dtype=np.float64
+    )
+
+    s_outputs = np.interp(
+        r_inputs,
+        r_coords,
+        s_coords
+    )
+
+    s_outputs = np.clip(
+        s_outputs,
+        0.0,
+        255.0
+    )
+
+    return np.round(
+        s_outputs
+    ).astype(np.uint8)
+
+
 if __name__ == "__main__":
     print("Assign01.py")
     print("Grayscale intensity transformations")
