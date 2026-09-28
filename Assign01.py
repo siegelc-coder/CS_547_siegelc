@@ -35,6 +35,23 @@ def get_log_transform(max_r=255):
     s = np.clip(s, 0.0, 255.0)
 
     return np.round(s).astype(np.uint8)
+    
+
+def get_gamma_transform(gamma=1.0):
+    """
+    The "get_gamma_transform" function creates a 256-entry LUT for the gamma intensity transformation.
+
+    The function's parameter is "gamma" (the exponent used by the transformation).
+
+    The function returns a uint8 LUT with values clipped to [0, 255] and rounded to the nearest integer.
+    """
+    r = np.arange(256, dtype=np.float64)
+
+    s = 255.0 * ((r / 255.0) ** float(gamma))
+
+    s = np.clip(s, 0.0, 255.0)
+
+    return np.round(s).astype(np.uint8)
 
 
 if __name__ == "__main__":
