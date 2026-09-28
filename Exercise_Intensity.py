@@ -13,8 +13,6 @@ import timm #
 import torchvision #
 import matplotlib.pyplot as plt
 from enum import Enum
-from torch import nn
-from torchvision.transforms import v2
 
 class IntTransform(Enum):
     ORIGINAL = "Original"
