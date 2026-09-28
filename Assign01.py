@@ -19,6 +19,23 @@ def apply_intensity_transform(image, int_transform):
     transform_lut = np.asarray(int_transform, dtype=np.uint8)
     return transform_lut[image]
 
+def get_log_transform(max_r=255):
+    """
+    The "get_log_transform" function creates a 256-entry LUT for the logarithmic intensity transformation.
+
+    The function's parameter is "max_r" (the input intensity that maps to 255).
+
+    The function returns a uint8 LUT with values clipped to [0, 255] and rounded to the nearest integer.
+    """
+    r = np.arange(256, dtype=np.float64)
+
+    c = 255.0 / np.log(1.0 + float(max_r))
+    s = c * np.log(1.0 + r)
+
+    s = np.clip(s, 0.0, 255.0)
+
+    return np.round(s).astype(np.uint8)
+
 
 if __name__ == "__main__":
     print("Assign01.py")
