@@ -206,6 +206,53 @@ def get_piecewise_linear_transform(points):
         s_outputs
     ).astype(np.uint8)
 
+def estimate_gamma_exponent(image, output):
+    """
+    The "estimate_gamma_exponent" function estimates the gamma exponent used to transform an image into an output image.
+
+    The function's parameters include "image" (the original grayscale uint8 image) and "output" (the transformed grayscale uint8 image).
+
+    The function returns the median estimate from valid pixel pairs, excluding intensities of 0 and 255. It returns 1.0 if no valid estimates are available.
+    """
+
+    r_vals = np.asarray(
+        image,
+        dtype=np.float64
+    )
+
+    s_vals = np.asarray(
+        output,
+        dtype=np.float64
+    )
+
+    valid_mask = (
+        (r_vals > 0)
+        & (r_vals < 255)
+        & (s_vals > 0)
+        & (s_vals < 255)
+    )
+
+    r_valid = r_vals[valid_mask] / 255.0
+    s_valid = s_vals[valid_mask] / 255.0
+
+    if r_valid.size == 0:
+        return 1.0
+
+    gamma_estimates = (
+        np.log(s_valid)
+        / np.log(r_valid)
+    )
+
+    gamma_estimates = gamma_estimates[
+        np.isfinite(gamma_estimates)
+    ]
+
+    if gamma_estimates.size == 0:
+        return 1.0
+
+    return float(
+        np.median(gamma_estimates)
+    )
 
 if __name__ == "__main__":
     print("Assign01.py")
