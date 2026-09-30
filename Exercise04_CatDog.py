@@ -36,12 +36,20 @@ class CatDog(Dataset):
 
 def main():
     data_transform = v2.Compose([
-        v2.Resize((256, 256)),
+        v2.Resize((256,256)),
+        # v2.ToImage(),
         v2.ToDtype(torch.float32, scale=True)
     ])
+    
+    data_root = os.path.join("data", "cats_dogs_light")
+    training_data = CatDogDataset(root=data_root, 
+                                     train=True, 
+                                     transform=data_transform)
+    
+    testing_data = CatDogDataset(root=data_root, 
+                                    train=False, 
+                                    transform=data_transform)
 
-    training_data = CatDog(root="data/cats_dogs_light", train=True, transform=data_transform)
-    testing_data = CatDog(root="data/cats_dogs_light", train=False, transform=data_transform)
 
     batch_size = 5
     train_ds = DataLoader(training_data, batch_size=batch_size, shuffle=True)
