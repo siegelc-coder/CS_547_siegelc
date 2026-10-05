@@ -30,3 +30,7 @@ A basic demo of intensity transformations.
 ### Exercise_LearnGray
 
 Uses NN to learn grayscale transform.
+
+### Exercise04
+
+ Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
