@@ -15,7 +15,17 @@ Image(s) will be displayed until a key is hit.
 
 A simple exercise tht shows off NumPy/OpenCV code
 
+### Exercise_LearnGray
+
+Uses NN to learn grayscale transform.
+
 ### Exercise_Intensity
+
+A basic demo of intensity transformations.
+
+### Exercise04
+
+ Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
 
 ### Assign01.py
 
@@ -24,9 +34,6 @@ Implements logarithmic, gamma, histogram equalization, and piecewise-linear inte
 ### ProfExercise02
 A basic demo of intensity transformations.
 
-### Exercise_LearnGray
-
-Uses NN to learn grayscale transform.
 ### ProfExercise_Intensity
 
 A basic demo of intensity transformations.
@@ -38,9 +45,3 @@ Uses NN to learn grayscale transform.
 ### ProfExercise04_*
 
 Several exercises on data loading.
-
-
-
-### Exercise04
-
- Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
