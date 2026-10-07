@@ -22,8 +22,10 @@ class FilterType(Enum):
     SOBEL_X = "Sobel X"
     SOBEL_Y = "Sobel Y"
     GRAD_MAG = "Gradient Magnitude"
+    CUSTOM_2D = "Custom Filter"
 
 def do_filter(image, filter_size, filter_type):
+    custom_filter=None
     if filter_type == FilterType.BOX:
         output=cv2.blur(image,(filter_size, filter_size))
     elif filter_type == FilterType.GAUSS:
@@ -66,6 +68,17 @@ def do_filter(image, filter_size, filter_type):
     elif filter_type == FilterType.GRAD_MAG:
         grad_image = np.absolute(sobelX) + np.absolute(sobelY)
         output = cv2.convertScaleAbs(grad_image)
+    elif filter_type == FilterType.CUSTOM_2D:
+        custom_filter = np.zeros((filter_size, filter_size), dtype="float64")
+        scale = (2.0*np.pi*5.0) / filter_size
+        x_coords = np.arange(filter_size).astype("float64")
+        sin_vals = np.sin(x_coords*scale)
+        custom_filter[:] = sin_vals
+        display_scale = np.sum(np.absolute(custom_filter))
+        filter_result = cv2.filter2D(image, cv2.CV_64F, custom_filter)
+        output = cv2.convertScaleAbs(filter_result,
+                                    alpha=1.0/display_scale,
+                                    beta=127.0)
     else:
         print("ERROR: Unknown filter type:", filter_type)
         exit(1)
