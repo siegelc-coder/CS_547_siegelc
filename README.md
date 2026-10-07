@@ -25,7 +25,11 @@ A basic demo of intensity transformations.
 
 ### Exercise04
 
- Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
+Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
+
+### Exercise05
+
+Several exercises on image filtering.
 
 ### Assign01.py
 
