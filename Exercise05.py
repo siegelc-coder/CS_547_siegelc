@@ -19,7 +19,10 @@ class FilterType(Enum):
     MEDIAN = "Median filter"
     LAPLACE = "Laplacian filter"
     SHARP_LAPLACE = "Sharpening filter"
-    
+    SOBEL_X = "Sobel X"
+    SOBEL_Y = "Sobel Y"
+    GRAD_MAG = "Gradient Magnitude"
+
 def do_filter(image, filter_size, filter_type):
     if filter_type == FilterType.BOX:
         output=cv2.blur(image,(filter_size, filter_size))
@@ -42,6 +45,30 @@ def do_filter(image, filter_size, filter_type):
         fimage = image.astype("float64")
         fimage -= laplace
         output = cv2.convertScaleAbs(fimage)
+    elif filter_type == FilterType.SOBEL_X:
+        sobelX = cv2.Sobel( image,
+                            cv2.CV_64F,
+                            dx=1, dy=0,
+                            ksize=filter_size,
+                            scale=0.25)
+        output = cv2.convertScaleAbs( sobelX,
+                                    alpha=0.5,
+                                    beta=127.0)
+    elif filter_type == FilterType.SOBEL_Y:
+        sobelY = cv2.Sobel( image,
+                            cv2.CV_64F,
+                            dx=0, dy=1,
+                            ksize=filter_size,
+                            scale=0.25)
+        output = cv2.convertScaleAbs(sobelY,
+                                    alpha=0.5,
+                                    beta=127.0)
+    elif filter_type == FilterType.GRAD_MAG:
+        grad_image = np.absolute(sobelX) + np.absolute(sobelY)
+        output = cv2.convertScaleAbs(grad_image)
+    else:
+        print("ERROR: Unknown filter type:", filter_type)
+        exit(1)
     return output
 
 ###############################################################################
