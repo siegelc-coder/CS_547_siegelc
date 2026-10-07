@@ -3,6 +3,7 @@
 ###############################################################################
 
 import sys
+from matplotlib.pylab import laplace
 import numpy as np
 import torch
 import cv2
@@ -16,6 +17,8 @@ class FilterType(Enum):
     BOX = "Box filter"
     GAUSS = "Gaussian filter"
     MEDIAN = "Median filter"
+    LAPLACE = "Laplacian filter"
+    SHARP_LAPLACE = "Sharpening filter"
     
 def do_filter(image, filter_size, filter_type):
     if filter_type == FilterType.BOX:
@@ -24,6 +27,21 @@ def do_filter(image, filter_size, filter_type):
         output=cv2.GaussianBlur(image,ksize=(filter_size, filter_size), sigmaX=0)
     elif filter_type == FilterType.MEDIAN:
         output=cv2.medianBlur(image, filter_size)
+    elif filter_type == FilterType.LAPLACE:
+        laplace = cv2.Laplacian(image,
+                                ddepth=cv2.CV_64F,
+                                ksize= filter_size,
+                                scale=0.25)
+        output = cv2.convertScaleAbs(laplace, alpha=0.5, beta=127.0) # 0 = gray
+        output = cv2.convertScaleAbs(laplace) # 0 = black
+    elif filter_type == FilterType.SHARP_LAPLACE:
+        laplace = cv2.Laplacian(image,
+                                ddepth=cv2.CV_64F,
+                                ksize= filter_size,
+                                scale=0.25)
+        fimage = image.astype("float64")
+        fimage -= laplace
+        output = cv2.convertScaleAbs(fimage)
     return output
 
 ###############################################################################
