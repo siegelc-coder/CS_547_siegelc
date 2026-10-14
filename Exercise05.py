@@ -3,7 +3,6 @@
 ###############################################################################
 
 import sys
-from matplotlib.pylab import laplace
 import numpy as np
 import torch
 import cv2
@@ -18,72 +17,47 @@ class FilterType(Enum):
     GAUSS = "Gaussian filter"
     MEDIAN = "Median filter"
     LAPLACE = "Laplacian filter"
-    SHARP_LAPLACE = "Sharpening filter"
-    SOBEL_X = "Sobel X"
-    SOBEL_Y = "Sobel Y"
-    GRAD_MAG = "Gradient Magnitude"
-    CUSTOM_2D = "Custom Filter"
-
+    
 def do_filter(image, filter_size, filter_type):
-    custom_filter=None
     if filter_type == FilterType.BOX:
-        output=cv2.blur(image,(filter_size, filter_size))
+        output = cv2.blur(image, (filter_size, filter_size))    
     elif filter_type == FilterType.GAUSS:
-        output=cv2.GaussianBlur(image,ksize=(filter_size, filter_size), sigmaX=0)
+        output = cv2.GaussianBlur(image, 
+                                  ksize=(filter_size,filter_size),
+                                  sigmaX=0)
     elif filter_type == FilterType.MEDIAN:
-        output=cv2.medianBlur(image, filter_size)
+        output = cv2.medianBlur(image, filter_size)
     elif filter_type == FilterType.LAPLACE:
-        laplace = cv2.Laplacian(image,
-                                ddepth=cv2.CV_64F,
-                                ksize= filter_size,
-                                scale=0.25)
-        output = cv2.convertScaleAbs(laplace, alpha=0.5, beta=127.0) # 0 = gray
-        output = cv2.convertScaleAbs(laplace) # 0 = black
-    elif filter_type == FilterType.SHARP_LAPLACE:
-        laplace = cv2.Laplacian(image,
-                                ddepth=cv2.CV_64F,
-                                ksize= filter_size,
-                                scale=0.25)
-        fimage = image.astype("float64")
-        fimage -= laplace
-        output = cv2.convertScaleAbs(fimage)
-    elif filter_type == FilterType.SOBEL_X:
-        sobelX = cv2.Sobel( image,
-                            cv2.CV_64F,
-                            dx=1, dy=0,
-                            ksize=filter_size,
-                            scale=0.25)
-        output = cv2.convertScaleAbs( sobelX,
-                                    alpha=0.5,
-                                    beta=127.0)
-    elif filter_type == FilterType.SOBEL_Y:
-        sobelY = cv2.Sobel( image,
-                            cv2.CV_64F,
-                            dx=0, dy=1,
-                            ksize=filter_size,
-                            scale=0.25)
-        output = cv2.convertScaleAbs(sobelY,
-                                    alpha=0.5,
-                                    beta=127.0)
-    elif filter_type == FilterType.GRAD_MAG:
-        grad_image = np.absolute(sobelX) + np.absolute(sobelY)
-        output = cv2.convertScaleAbs(grad_image)
-    elif filter_type == FilterType.CUSTOM_2D:
-        custom_filter = np.zeros((filter_size, filter_size), dtype="float64")
-        scale = (2.0*np.pi*5.0) / filter_size
-        x_coords = np.arange(filter_size).astype("float64")
-        sin_vals = np.sin(x_coords*scale)
-        custom_filter[:] = sin_vals
-        display_scale = np.sum(np.absolute(custom_filter))
-        filter_result = cv2.filter2D(image, cv2.CV_64F, custom_filter)
-        output = cv2.convertScaleAbs(filter_result,
-                                    alpha=1.0/display_scale,
-                                    beta=127.0)
-    else:
-        print("ERROR: Unknown filter type:", filter_type)
-        exit(1)
+        output = cv2.Laplacian(image, cv2.CV_64F, 
+                               ksize=filter_size,
+                               scale=0.25)
+        output = cv2.convertScaleAbs(output, 
+                                     alpha=0.5, 
+                                     beta=127)
+       
     return output
 
+def do_add_salt_pepper_noise(image, prob):
+    # Salt
+    choice = np.random.rand(image.shape[0], image.shape[1])    
+    output = np.where(choice < prob, 255, image)    
+    # Pepper
+    choice = np.random.rand(image.shape[0], image.shape[1])    
+    output = np.where(choice < prob, 0, output)  
+    return output 
+
+def do_add_noise(image, scale):
+    fimage = image.astype("float32")
+    
+    choice = np.random.rand(image.shape[0], image.shape[1])
+    choice = 2.0*choice - 1.0
+    choice = scale*choice    
+    fimage = fimage + choice  
+    
+    output = np.clip(np.round(fimage), 0, 255).astype("uint8") 
+     
+    return output 
+    
 ###############################################################################
 # MAIN
 ###############################################################################
@@ -130,6 +104,9 @@ def main():
     if not capture.isOpened():
         print("ERROR: Cannot open the video: %s" % video_file)
         exit(1)
+        
+    add_salt_pepper_noise = False
+    noise_scale = 0.0
 
     # While not the escape key...
     ESC_KEY = 27
@@ -145,6 +122,12 @@ def main():
             capture.set(cv2.CAP_PROP_POS_FRAMES, 0) 
             
         grayscale = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        
+        grayscale = do_add_noise(grayscale, noise_scale)
+        
+        if add_salt_pepper_noise:
+            grayscale = do_add_salt_pepper_noise(grayscale, 0.01)
+               
         output = do_filter(grayscale, filter_size, filter_type)
         
         # Show the image
@@ -160,7 +143,15 @@ def main():
         if key == ord('a'):
             filter_size = max(3, filter_size-2)
             print("Size:", filter_size)
-
+            
+        if key == ord('z'):
+            add_salt_pepper_noise = not add_salt_pepper_noise
+            
+        if key == ord('w'):
+            noise_scale += 1.0
+        if key == ord('s'):
+            noise_scale = max(0.0, noise_scale - 1.0)
+            
     # Release the capture and destroy the window
     capture.release()
     cv2.destroyAllWindows()
