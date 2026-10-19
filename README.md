@@ -13,7 +13,7 @@ Image(s) will be displayed until a key is hit.
 
 ### Exercise02
 
-A simple exercise tht shows off NumPy/OpenCV code
+A simple exercise tht shows off NumPy/OpenCV code / A basic demo of intensity transformations.
 
 ### Exercise_LearnGray
 
@@ -23,29 +23,14 @@ Uses NN to learn grayscale transform.
 
 A basic demo of intensity transformations.
 
-### Exercise04
+### Exercise04_*
 
 Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
 
-### Exercise05
+### Exercise05_*
 
-Several exercises on image filtering.
+Several exercises on image filtering, correlation and convoltution.
 
 ### Assign01.py
 
 Implements logarithmic, gamma, histogram equalization, and piecewise-linear intensity transformations using lookup tables. For CS 547, the gamma value is found using the median of the valid pixel-wise log-ratio estimates. The evaluator gave an average histogram loss of 0.0454, which is below the 0.3 target.
-
-### ProfExercise02
-A basic demo of intensity transformations.
-
-### ProfExercise_Intensity
-
-A basic demo of intensity transformations.
-
-### ProfExercise_LearnGray
-
-Uses NN to learn grayscale transform.
-
-### ProfExercise04_*
-
-Several exercises on data loading.
