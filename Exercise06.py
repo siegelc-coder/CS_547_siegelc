@@ -10,7 +10,7 @@ import pandas
 import sklearn
 import timm
 import torchvision
-import ProfFreqHelper as fh
+import FreqHelper as fh
 
 ###############################################################################
 # MAIN
