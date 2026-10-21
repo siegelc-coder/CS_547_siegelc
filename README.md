@@ -31,6 +31,14 @@ Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
 
 Several exercises on image filtering, correlation and convoltution.
 
+### Exercise06
+
+Basic Fourier experiments.
+
+### FreqHelper
+
+Utility functions for Fourier transforms and complex numbers.
+
 ### Assign01.py
 
 Implements logarithmic, gamma, histogram equalization, and piecewise-linear intensity transformations using lookup tables. For CS 547, the gamma value is found using the median of the valid pixel-wise log-ratio estimates. The evaluator gave an average histogram loss of 0.0454, which is below the 0.3 target.
