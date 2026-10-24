@@ -75,6 +75,7 @@ def get_hist_equalize_transform(image, do_stretching=False):
 
     hist = hist[:256]
 
+    '''
     # Optional Intensity Stretching: This changes the locations of the histogram bins from the original [r_min, r_max] range to [0, 255].
     if do_stretching:
         nonzero = np.flatnonzero(hist)
@@ -124,6 +125,7 @@ def get_hist_equalize_transform(image, do_stretching=False):
                 weights=hist,
                 minlength=256
             ).astype(np.float64)
+    '''
 
     # Histogram Equalization Script
     cdf = np.cumsum(hist)
@@ -139,12 +141,12 @@ def get_hist_equalize_transform(image, do_stretching=False):
         return np.zeros(256, dtype=np.uint8)
 
     if do_stretching:
-        cdf_min = float(cdf[nonzero[0]])
+        cdf_min = float(cdf[0])
         denominator = total - cdf_min
 
         if denominator <= 0:
             lut = np.zeros(256, dtype=np.float64)
-            lut[nonzero[0]:] = 255.0
+            lut[:] = 255.0
         else:
             lut = (
                 (cdf - cdf_min)
@@ -160,8 +162,8 @@ def get_hist_equalize_transform(image, do_stretching=False):
 
     lut = np.clip(lut, 0.0, 255.0)
 
-    if do_stretching:
-        lut = lut[np.round(stretch_lut).astype(np.uint8)]
+    #if do_stretching:
+    #    lut = lut[np.round(stretch_lut).astype(np.uint8)]
 
     return np.round(lut).astype(np.uint8)
 
