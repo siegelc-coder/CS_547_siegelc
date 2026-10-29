@@ -12,6 +12,63 @@ import timm
 import torchvision
 import FreqHelper as fh
 
+mouse_down = False
+
+def on_mouse(event, x, y, flags, param):
+    global mouse_down
+    
+    if event == cv2.EVENT_LBUTTONUP:
+        mouse_down = False
+        return
+    elif (event == cv2.EVENT_LBUTTONDOWN or
+          (event == cv2.EVENT_MOUSEMOVE and mouse_down)):
+        mouse_down = True
+        mask_image = param[0]
+        circle_radius = param[1]
+        fill_value = 0.0
+        cv2.circle(mask_image, (x,y), circle_radius, fill_value, -1)
+        
+
+def do_frequency(image, mask_image):
+    pad_image = fh.pad_for_fourier(image)
+    fourier_image = fh.compute_fourier(pad_image)
+    
+    complex_data = fh.to_numpy_complex(fourier_image)
+    complex_data = fh.shift_complex(complex_data)
+    
+    mag, phase = fh.complex_to_polar(complex_data)
+    
+    #print("Mag range:", np.amin(mag), np.amax(mag))
+    
+    mag_title = "Magnitude"
+    cv2.namedWindow(mag_title)
+    mask_pack = [mask_image, 50]
+    cv2.setMouseCallback(mag_title, on_mouse, param=mask_pack)
+    
+    pad_mask = fh.pad_for_fourier(mask_image, pad_value=1.0)    
+    mag *= pad_mask
+    
+    log_mag = cv2.log(mag + 1.0)
+        
+    display_mag = cv2.normalize(log_mag, dst=None, alpha=0, beta=1, 
+                                norm_type=cv2.NORM_MINMAX)
+    display_phase = cv2.normalize(phase, dst=None, alpha=0, beta=1,
+                                  norm_type=cv2.NORM_MINMAX)
+    
+    
+    
+    cv2.imshow(mag_title, display_mag)
+    cv2.imshow("Phase", display_phase)   
+    
+    complex_data = fh.polar_to_complex(mag, phase)
+    complex_data = fh.unshift_complex(complex_data)
+    fourier_image = fh.to_complex_image(complex_data) 
+    
+    output = fh.compute_inverse_fourier(fourier_image)
+    output = cv2.convertScaleAbs(output)
+        
+    return output
+
 ###############################################################################
 # MAIN
 ###############################################################################
