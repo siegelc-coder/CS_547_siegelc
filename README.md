@@ -35,6 +35,10 @@ Several exercises on image filtering, correlation and convoltution.
 
 Basic Fourier experiments.
 
+### Exercise09
+
+Examples of edge detection and Hough transform.
+
 ### FreqHelper
 
 Utility functions for Fourier transforms and complex numbers.
