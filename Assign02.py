@@ -8,10 +8,17 @@ import numpy as np
 
 def read_kernel_file(filepath):
     with open(filepath, "r") as file:
-        return np.array([
-            [float(value) for value in line.split()]
-            for line in file
-        ])
+        tokens = file.readline().split()
+
+    row_cnt = int(tokens[0])
+    col_cnt = int(tokens[1])
+    return np.asarray(tokens[2:], dtype=np.float64).reshape((row_cnt, col_cnt))
+
+
+def _finish_output(output, alpha, beta, convert_uint8):
+    if convert_uint8:
+        return cv2.convertScaleAbs(output, alpha=alpha, beta=beta)
+    return output
 
 def do_convolution_slow(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     pass
@@ -35,8 +42,7 @@ def do_convolution_optimal(image, kernel, alpha=1.0, beta=0.0, convert_uint8=Tru
 
 if __name__ == "__main__":
     print("Assign02.py")
-    print("Convolutions")
-    print("and Kernels.")
+    print("Convolutions and Kernels")
 
-    # python Test_Assign02.py
+    # python Test_Assign02_Grad.py
     # python Eval_Assign02_Grad.py
