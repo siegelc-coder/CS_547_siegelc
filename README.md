@@ -49,4 +49,16 @@ Implements logarithmic, gamma, histogram equalization, and piecewise-linear inte
 
 ### Assign02.py
 
-placeholder text.
+#### General Functionality
+
+Implements zero-padded image convolution using a reference loop implementation, a vectorized NumPy implementation, and a Fourier-transform implementation. It also detects separable kernels and applies them as two one-dimensional convolutions.
+
+#### Optimal Convolution
+
+The optimal implementation uses the separable method for separable kernels, the vectorized method for smaller non-separable kernels, and the Fourier method for larger non-separable kernels. Timing results depend on the machine and image size.
+
+On the 373 x 280 evaluation image, ten-run spot checks measured the 3 x 3 vectorized filter at about 2.21 ms versus 4.42 ms for Fourier, and the 5 x 5 vectorized filter at 3.85 ms versus 4.45 ms for Fourier. At 7 x 7, Fourier was slightly faster (4.42 ms versus 4.91 ms), with its advantage growing on larger kernels. This motivated the 49-element crossover. The 10-trial evaluation charts show the increasing cost of direct two-dimensional filtering and the benefit of separable convolution for Gaussian kernels.
+
+![Convolution timing comparison](assign02/charts/Figure_1.png)
+
+![Total convolution timings](assign02/charts/Figure_2.png)
