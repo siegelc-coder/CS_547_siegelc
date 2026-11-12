@@ -129,8 +129,21 @@ def do_convolution_separable(image, kernel, alpha=1.0, beta=0.0,
         convert_uint8=convert_uint8
     )
 
-def do_convolution_optimal(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
-    pass
+def do_convolution_optimal(image, kernel, alpha=1.0, beta=0.0,
+                           convert_uint8=True):
+    kernel = np.asarray(kernel, dtype=np.float64)
+    separable_output = do_convolution_separable(
+        image, kernel, alpha, beta, convert_uint8,
+        conv_func=do_convolution_fast
+    )
+    if separable_output is not None:
+        return separable_output
+
+    if kernel.shape[0] * kernel.shape[1] >= 49:
+        convolution = do_convolution_fourier
+    else:
+        convolution = do_convolution_fast
+    return convolution(image, kernel, alpha, beta, convert_uint8)
 
 
 if __name__ == "__main__":
