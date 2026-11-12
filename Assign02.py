@@ -45,7 +45,25 @@ def do_convolution_slow(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     return _finish_output(output, alpha, beta, convert_uint8)
 
 def do_convolution_fast(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
-    pass
+    image = image.astype(np.float64)
+    kernel = kernel.astype(np.float64)
+    height, width = image.shape
+    kernel_height, kernel_width = kernel.shape
+    anchor_y = kernel_height // 2
+    anchor_x = kernel_width // 2
+    padded = np.pad(
+        image,
+        ((anchor_y, kernel_height - 1 - anchor_y),
+         (anchor_x, kernel_width - 1 - anchor_x)),
+        mode="constant",
+    )
+    windows = np.lib.stride_tricks.sliding_window_view(
+        padded, (kernel_height, kernel_width)
+    )
+    output = np.einsum(
+        "ijkl,kl->ij", windows, kernel[::-1, ::-1], optimize=False
+    )
+    return _finish_output(output, alpha, beta, convert_uint8)
 
 def do_convolution_fourier(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     pass
