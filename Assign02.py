@@ -115,9 +115,19 @@ def check_if_separable(kernel):
     return True, vertical, horizontal
 
 
-def do_convolution_separable(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True,
-conv_func=do_convolution_fast):
-    pass
+def do_convolution_separable(image, kernel, alpha=1.0, beta=0.0,
+                             convert_uint8=True, conv_func=do_convolution_fast):
+    separable, vertical, horizontal = check_if_separable(kernel)
+    if not separable:
+        return None
+
+    intermediate = conv_func(
+        image, vertical, convert_uint8=False
+    )
+    return conv_func(
+        intermediate, horizontal, alpha=alpha, beta=beta,
+        convert_uint8=convert_uint8
+    )
 
 def do_convolution_optimal(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     pass
