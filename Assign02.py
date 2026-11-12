@@ -4,7 +4,9 @@ Assignment 02: Convolutions and Kernels
 Author: Christopher J. Siegel
 """
 
+import cv2
 import numpy as np
+
 
 def read_kernel_file(filepath):
     with open(filepath, "r") as file:
@@ -19,6 +21,7 @@ def _finish_output(output, alpha, beta, convert_uint8):
     if convert_uint8:
         return cv2.convertScaleAbs(output, alpha=alpha, beta=beta)
     return output
+
 
 def do_convolution_slow(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     image = image.astype(np.float64)
@@ -44,6 +47,7 @@ def do_convolution_slow(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
 
     return _finish_output(output, alpha, beta, convert_uint8)
 
+
 def do_convolution_fast(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     image = image.astype(np.float64)
     kernel = kernel.astype(np.float64)
@@ -64,6 +68,7 @@ def do_convolution_fast(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
         "ijkl,kl->ij", windows, kernel[::-1, ::-1], optimize=False
     )
     return _finish_output(output, alpha, beta, convert_uint8)
+
 
 def do_convolution_fourier(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     image = image.astype(np.float64)
@@ -97,6 +102,7 @@ def do_convolution_fourier(image, kernel, alpha=1.0, beta=0.0, convert_uint8=Tru
     ]
     return _finish_output(output, alpha, beta, convert_uint8)
 
+
 def check_if_separable(kernel):
     kernel = np.asarray(kernel, dtype=np.float64)
     nonzero = np.argwhere(np.abs(kernel) > 1e-5)
@@ -128,6 +134,7 @@ def do_convolution_separable(image, kernel, alpha=1.0, beta=0.0,
         intermediate, horizontal, alpha=alpha, beta=beta,
         convert_uint8=convert_uint8
     )
+
 
 def do_convolution_optimal(image, kernel, alpha=1.0, beta=0.0,
                            convert_uint8=True):
