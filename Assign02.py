@@ -98,7 +98,22 @@ def do_convolution_fourier(image, kernel, alpha=1.0, beta=0.0, convert_uint8=Tru
     return _finish_output(output, alpha, beta, convert_uint8)
 
 def check_if_separable(kernel):
-    pass
+    kernel = np.asarray(kernel, dtype=np.float64)
+    nonzero = np.argwhere(np.abs(kernel) > 1e-5)
+    if nonzero.size == 0:
+        return (
+            True,
+            np.zeros((kernel.shape[0], 1), dtype=np.float64),
+            np.ones((1, kernel.shape[1]), dtype=np.float64),
+        )
+
+    pivot_row, pivot_col = nonzero[0]
+    vertical = kernel[:, pivot_col:pivot_col + 1]
+    horizontal = kernel[pivot_row:pivot_row + 1, :] / kernel[pivot_row, pivot_col]
+    if np.any(np.abs(kernel - vertical @ horizontal) > 1e-5):
+        return False, None, None
+    return True, vertical, horizontal
+
 
 def do_convolution_separable(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True,
 conv_func=do_convolution_fast):
