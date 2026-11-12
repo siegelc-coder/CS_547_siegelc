@@ -66,7 +66,36 @@ def do_convolution_fast(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
     return _finish_output(output, alpha, beta, convert_uint8)
 
 def do_convolution_fourier(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
-    pass
+    image = image.astype(np.float64)
+    kernel = kernel.astype(np.float64)
+    height, width = image.shape
+    kernel_height, kernel_width = kernel.shape
+    full_height = height + kernel_height - 1
+    full_width = width + kernel_width - 1
+    dft_height = cv2.getOptimalDFTSize(full_height)
+    dft_width = cv2.getOptimalDFTSize(full_width)
+
+    padded_image = cv2.copyMakeBorder(
+        image, 0, dft_height - height, 0, dft_width - width,
+        cv2.BORDER_CONSTANT, value=0
+    )
+    padded_kernel = cv2.copyMakeBorder(
+        kernel, 0, dft_height - kernel_height, 0, dft_width - kernel_width,
+        cv2.BORDER_CONSTANT, value=0
+    )
+    image_dft = cv2.dft(padded_image, flags=cv2.DFT_COMPLEX_OUTPUT)
+    kernel_dft = cv2.dft(padded_kernel, flags=cv2.DFT_COMPLEX_OUTPUT)
+    product = cv2.mulSpectrums(image_dft, kernel_dft, flags=0)
+    full_convolution = cv2.idft(
+        product, flags=cv2.DFT_REAL_OUTPUT | cv2.DFT_SCALE
+    )
+
+    anchor_y = kernel_height // 2
+    anchor_x = kernel_width // 2
+    output = full_convolution[
+        anchor_y:anchor_y + height, anchor_x:anchor_x + width
+    ]
+    return _finish_output(output, alpha, beta, convert_uint8)
 
 def check_if_separable(kernel):
     pass
