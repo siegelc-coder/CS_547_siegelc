@@ -6,7 +6,32 @@ Author: Christopher J. Siegel
 
 import numpy as np
 
-# insert code here
+def read_kernel_file(filepath):
+    with open(filepath, "r") as file:
+        return np.array([
+            [float(value) for value in line.split()]
+            for line in file
+        ])
+
+def do_convolution_slow(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
+    pass
+
+def do_convolution_fast(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
+    pass
+
+def do_convolution_fourier(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
+    pass
+
+def check_if_separable(kernel):
+    pass
+
+def do_convolution_separable(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True,
+conv_func=do_convolution_fast):
+    pass
+
+def do_convolution_optimal(image, kernel, alpha=1.0, beta=0.0, convert_uint8=True):
+    pass
+
 
 if __name__ == "__main__":
     print("Assign02.py")

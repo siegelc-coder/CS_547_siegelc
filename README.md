@@ -46,3 +46,7 @@ Utility functions for Fourier transforms and complex numbers.
 ### Assign01.py
 
 Implements logarithmic, gamma, histogram equalization, and piecewise-linear intensity transformations using lookup tables. For CS 547, the gamma value is found using the median of the valid pixel-wise log-ratio estimates. The evaluator gave an average histogram loss of 0.0454, which is below the 0.3 target.
+
+### Assign02.py
+
+placeholder text.
