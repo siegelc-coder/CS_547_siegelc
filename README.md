@@ -26,6 +26,21 @@ A basic demo of intensity transformations.
 ### Exercise04_*
 
 Several exercises on data loading. (ex. CIFAR, Oxford, etc.)
+### ProfExercise05_*
+
+Several exercises on correlation/convolution (professor edition).
+
+### ProfExercise06
+
+Basic Fourier experiments (professor edition).
+
+### ProfExercise09
+
+Examples of edge detection and Hough transform (professor edition).
+
+### ProfFreqHelper
+
+Utility functions for Fourier transforms and complex numbers (professor edition).
 
 ### Exercise05_*
 
