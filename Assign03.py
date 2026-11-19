@@ -136,7 +136,33 @@ class CellFinder:
             area_min = height * width * 0.004
             area_max = height * width * 0.28
             max_boxes = 3
-
+        else:
+            # RBCs are red/pink discs. Select red/pink pixels in HSV while
+            # rejecting darker or nearly neutral background regions.
+            lower_red_a = cv2.inRange(hsv, (0, 35, 35), (12, 255, 255))
+            lower_red_b = cv2.inRange(hsv, (150, 35, 35), (179, 255, 255))
+            mask = cv2.bitwise_or(lower_red_a, lower_red_b)
+            mask = cv2.morphologyEx(
+                mask,
+                cv2.MORPH_CLOSE,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)),
+            )
+            mask = cv2.morphologyEx(
+                mask,
+                cv2.MORPH_OPEN,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)),
+            )
+            params = self.rbc_params or {
+                "median_width": 70.0,
+                "median_height": 70.0,
+                "median_area_ratio": 0.025,
+                "median_count": 20.0,
+                "expansion": 1.12,
+            }
+            area_min = height * width * 0.0008
+            area_max = height * width * 0.08
+            max_boxes = max(20, int(round(params["median_count"] * 1.5)))
+            
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
