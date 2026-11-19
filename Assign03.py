@@ -61,12 +61,41 @@ class CellFinder:
             "median_count": median_count,
             "expansion": expansion,
         }
-
+    
     def find_WBC(self, image):
         return self._find_by_color(image, "wbc")
 
     def find_RBC(self, image):
         return self._find_by_color(image, "rbc")
+
+    def _superpixel_kmeans_mask(self, image, cluster_count, target_bgr):
+        height, width = image.shape[:2]
+        approximate_size = max(18, int(np.sqrt((height * width) / 700)))
+        segments = slic(
+            image,
+            n_segments=max(40, int((height * width) / (approximate_size * approximate_size))),
+            compactness=12,
+            sigma=1,
+            start_label=0,
+            channel_axis=-1,
+        )
+
+        count = int(np.max(segments)) + 1
+        means = np.zeros((count, 3), dtype=np.float32)
+        for group in range(count):
+            mask = np.where(segments == group, 255, 0).astype(np.uint8)
+            means[group] = cv2.mean(image, mask=mask)[0:3]
+
+        samples = means.reshape(-1, 1, 3).astype(np.float32)
+        criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 50, 0.25)
+        _, labels, centers = cv2.kmeans(
+            samples,
+            cluster_count,
+            None,
+            criteria,
+            3,
+            cv2.KMEANS_PP_CENTERS,
+        )
 
 if __name__ == "__main__":
     print("Assign03.py")
