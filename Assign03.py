@@ -4,26 +4,37 @@ Assignment 03: Blood Cell Detection
 Author: Christopher J. Siegel
 """
 
-    # INSERT CODE HERE
-def __init__(self, model_dir):
-    self.model_dir = model_dir
-    self.model = None
+class CellFinder:
+    def __init__(self, model_dir):
+        self.model_dir = model_dir
+        self.model = None
+        self.wbc_params = None
+        self.rbc_params = None
 
-def train_WBC(self, train_data)
-    # INSERT CODE HERE
-    pass
+        wbc_path = os.path.join(model_dir, "wbc_params.json")
+        rbc_path = os.path.join(model_dir, "rbc_params.json")
+        if os.path.exists(wbc_path):
+            with open(wbc_path, "r") as stream:
+                self.wbc_params = json.load(stream)
+        if os.path.exists(rbc_path):
+            with open(rbc_path, "r") as stream:
+                self.rbc_params = json.load(stream)
 
-def find_WBC(self, image)
-    # INSERT CODE HERE
-    pass
+    def train_WBC(self, train_data)
+        # INSERT CODE HERE
+        pass
 
-def train_RBC(self, train_data)
-    # INSERT CODE HERE
-    pass
+    def find_WBC(self, image)
+        # INSERT CODE HERE
+        pass
 
-def find_RBC(self, image)
-    # INSERT CODE HERE
-    pass
+    def train_RBC(self, train_data)
+        # INSERT CODE HERE
+        pass
+
+    def find_RBC(self, image)
+        # INSERT CODE HERE
+        pass
 
 if __name__ == "__main__":
     print("Assign03.py")
