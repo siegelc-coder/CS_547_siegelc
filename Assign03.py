@@ -26,17 +26,11 @@ class CellFinder:
         with open(os.path.join(self.model_dir, "wbc_params.json"), "w") as stream:
             json.dump(self.wbc_params, stream)
 
-    def find_WBC(self, image)
-        # INSERT CODE HERE
-        pass
-
-    def train_RBC(self, train_data)
-        # INSERT CODE HERE
-        pass
-
-    def find_RBC(self, image)
-        # INSERT CODE HERE
-        pass
+    def train_RBC(self, train_data):
+        self.rbc_params = self._train_size_parameters(train_data, 1.12)
+        os.makedirs(self.model_dir, exist_ok=True)
+        with open(os.path.join(self.model_dir, "rbc_params.json"), "w") as stream:
+            json.dump(self.rbc_params, stream)
 
 if __name__ == "__main__":
     print("Assign03.py")
