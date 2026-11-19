@@ -32,6 +32,36 @@ class CellFinder:
         with open(os.path.join(self.model_dir, "rbc_params.json"), "w") as stream:
             json.dump(self.rbc_params, stream)
 
+    def _train_size_parameters(self, train_data, expansion):
+        widths = []
+        heights = []
+        area_ratios = []
+        counts = []
+
+        for image, objects in train_data:
+            boxes = objects["bbox"]
+            counts.append(len(boxes))
+            image_area = float(image.shape[0] * image.shape[1])
+            for box in boxes:
+                ymin, xmin, ymax, xmax = box
+                width = float(max(1, xmax - xmin))
+                height = float(max(1, ymax - ymin))
+                widths.append(width)
+                heights.append(height)
+                area_ratios.append(width * height / image_area)
+
+        def median(values, default):
+            return float(np.median(values)) if values else default
+
+        median_count = median(counts, 1.0)
+        return {
+            "median_width": median(widths, 100.0),
+            "median_height": median(heights, 100.0),
+            "median_area_ratio": median(area_ratios, 0.06),
+            "median_count": median_count,
+            "expansion": expansion,
+        }
+
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
