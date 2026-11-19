@@ -62,6 +62,12 @@ class CellFinder:
             "expansion": expansion,
         }
 
+    def find_WBC(self, image):
+        return self._find_by_color(image, "wbc")
+
+    def find_RBC(self, image):
+        return self._find_by_color(image, "rbc")
+
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
