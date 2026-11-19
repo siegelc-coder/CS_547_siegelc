@@ -97,6 +97,46 @@ class CellFinder:
             cv2.KMEANS_PP_CENTERS,
         )
 
+        distance = np.linalg.norm(centers - np.asarray(target_bgr, dtype=np.float32), axis=1)
+        selected = int(np.argmin(distance))
+        selected_colors = np.where(labels.flatten() == selected, 255, 0).astype(np.uint8)
+        mask = selected_colors[segments]
+        return cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)[:, :, 0]
+
+    def _find_by_color(self, image, cell_kind):
+        if image is None or image.size == 0:
+            return []
+
+        height, width = image.shape[:2]
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+
+        if cell_kind == "wbc":
+            mask = self._superpixel_kmeans_mask(
+                image, cluster_count=5, target_bgr=(255, 40, 40)
+            )
+            blue_hue = cv2.inRange(hsv, (100, 35, 20), (155, 255, 220))
+            blue_hue = cv2.bitwise_or(mask, blue_hue)
+            mask = cv2.morphologyEx(
+                blue_hue,
+                cv2.MORPH_CLOSE,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)),
+            )
+            mask = cv2.morphologyEx(
+                mask,
+                cv2.MORPH_OPEN,
+                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)),
+            )
+            params = self.wbc_params or {
+                "median_width": 100.0,
+                "median_height": 100.0,
+                "median_area_ratio": 0.06,
+                "median_count": 1.0,
+                "expansion": 1.45,
+            }
+            area_min = height * width * 0.004
+            area_max = height * width * 0.28
+            max_boxes = 3
+
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
