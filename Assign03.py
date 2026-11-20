@@ -162,7 +162,22 @@ class CellFinder:
             area_min = height * width * 0.0008
             area_max = height * width * 0.08
             max_boxes = max(20, int(round(params["median_count"] * 1.5)))
-            
+     
+    def _nms(self, boxes, iou_threshold):
+        if not boxes:
+            return []
+        kept = []
+        remaining = list(boxes)
+        while remaining:
+            current = remaining.pop(0)
+            kept.append(current)
+            filtered = []
+            for candidate in remaining:
+                iou = self._box_iou(current[:4], candidate[:4])
+                if iou < iou_threshold:
+                    filtered.append(candidate)
+            remaining = filtered
+        return kept            
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
