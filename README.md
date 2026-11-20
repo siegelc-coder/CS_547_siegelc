@@ -77,3 +77,7 @@ On the 373 x 280 evaluation image, ten-run spot checks measured the 3 x 3 vector
 ![Convolution timing comparison](assign02/charts/Figure_1.png)
 
 ![Total convolution timings](assign02/charts/Figure_2.png)
+
+### Assign03.py
+
+Implements blood-cell bounding-box detection for white and red blood cells. White blood cells are found from superpixel K-means color clusters combined with blue/purple HSV segmentation, followed by connected-component filtering and bounding-box expansion. Red blood cells are found from red/pink HSV segmentation, connected-component filtering, and non-maximal suppression. Both training functions learn small image-relative size and count parameters from the PBC training boxes and save them in `assign03/output_models`; no dataset files or ground-truth CSV files are read from the prediction functions.
