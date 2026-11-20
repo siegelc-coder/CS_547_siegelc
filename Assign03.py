@@ -219,7 +219,19 @@ class CellFinder:
                     filtered.append(candidate)
             remaining = filtered
         return kept  
-              
+    
+    @staticmethod
+    def _box_iou(first, second):
+        y1 = max(first[0], second[0])
+        x1 = max(first[1], second[1])
+        y2 = min(first[2], second[2])
+        x2 = min(first[3], second[3])
+        intersection = max(0, y2 - y1) * max(0, x2 - x1)
+        area1 = max(0, first[2] - first[0]) * max(0, first[3] - first[1])
+        area2 = max(0, second[2] - second[0]) * max(0, second[3] - second[1])
+        union = area1 + area2 - intersection
+        return intersection / union if union > 0 else 0.0 
+             
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
