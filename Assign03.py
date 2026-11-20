@@ -162,7 +162,48 @@ class CellFinder:
             area_min = height * width * 0.0008
             area_max = height * width * 0.08
             max_boxes = max(20, int(round(params["median_count"] * 1.5)))
-     
+        
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+        boxes = []
+        image_area = float(height * width)
+        for index in range(1, count):
+            x, y, component_width, component_height, area = stats[index]
+            if area < area_min or area > area_max:
+                continue
+            aspect = component_width / max(component_height, 1)
+            if aspect < 0.35 or aspect > 2.85:
+                continue
+
+            y1 = int(y)
+            x1 = int(x)
+            y2 = int(y + component_height)
+            x2 = int(x + component_width)
+            box_width = x2 - x1
+            box_height = y2 - y1
+            expansion = float(params["expansion"])
+            cx = (x1 + x2) / 2.0
+            cy = (y1 + y2) / 2.0
+            x1 = max(0, int(round(cx - box_width * expansion / 2.0)))
+            x2 = min(width, int(round(cx + box_width * expansion / 2.0)))
+            y1 = max(0, int(round(cy - box_height * expansion / 2.0)))
+            y2 = min(height, int(round(cy + box_height * expansion / 2.0)))
+
+            size_ratio = ((x2 - x1) * (y2 - y1)) / image_area
+            boxes.append((y1, x1, y2, x2, size_ratio))
+
+        boxes = self._nms(boxes, 0.25)
+        boxes.sort(key=lambda box: box[4], reverse=True)
+
+        if cell_kind == "wbc":
+            result = boxes[:max_boxes]
+        else:
+            if len(boxes) > max_boxes:
+                result = boxes[:max_boxes]
+            else:
+                result = boxes
+
+        return [list(box[:4]) for box in result]
+    
     def _nms(self, boxes, iou_threshold):
         if not boxes:
             return []
@@ -177,7 +218,8 @@ class CellFinder:
                 if iou < iou_threshold:
                     filtered.append(candidate)
             remaining = filtered
-        return kept            
+        return kept  
+              
 if __name__ == "__main__":
     print("Assign03.py")
     print("Blood Cell Detection")
