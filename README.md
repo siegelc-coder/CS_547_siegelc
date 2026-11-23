@@ -39,6 +39,10 @@ Basic Fourier experiments.
 
 Examples of edge detection and Hough transform.
 
+### Exercise10
+
+Examples of classical thresholding approaches.
+
 ### FreqHelper
 
 Utility functions for Fourier transforms and complex numbers.
