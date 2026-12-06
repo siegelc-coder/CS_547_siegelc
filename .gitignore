@@ -5,4 +5,5 @@ __pycache__/
 data/
 ~*
 .conda/
-assign03/output_*
+assign03/output_R*
+assign03/output_W*
