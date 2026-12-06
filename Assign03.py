@@ -3,6 +3,11 @@ CS 547: Computer Vision and Image Processing
 Assignment 03: Blood Cell Detection
 Author: Christopher J. Siegel
 """
+import os
+import json
+import cv2
+import numpy as np
+from skimage.segmentation.slic_superpixels import slic
 
 class CellFinder:
     def __init__(self, model_dir):
