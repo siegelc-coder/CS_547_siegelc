@@ -260,6 +260,58 @@ def get_data_transform(approach_name, training):
     operations.append(v2.ToDtype(torch.float32, scale=True))
     return v2.Compose(operations)
 
+
+def get_batch_size(approach_name):
+    return _get_approach(approach_name)["batch_size"]
+
+
+def _conv_unit(in_channels, out_channels, batch_norm):
+    layers = [nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1,
+                        bias=not batch_norm)]
+    if batch_norm:
+        layers.append(nn.BatchNorm2d(out_channels))
+    layers.append(nn.ReLU(inplace=True))
+    return layers
+
+
+class _StandardClassifier(nn.Module):
+    def __init__(self, config, class_cnt):
+        super().__init__()
+        stages = []
+        in_channels = 3
+        for out_channels in config["channels"]:
+            layers = _conv_unit(in_channels, out_channels, config["batch_norm"])
+            layers.extend(_conv_unit(out_channels, out_channels, config["batch_norm"]))
+            layers.append(nn.MaxPool2d(kernel_size=2))
+            if config["dropout"]:
+                layers.append(nn.Dropout2d(config["dropout"] / 2))
+            stages.append(nn.Sequential(*layers))
+            in_channels = out_channels
+
+        self.features = nn.Sequential(*stages)
+        self.pool = nn.AdaptiveAvgPool2d((1, 1))
+        hidden = config["head_hidden"]
+        if hidden:
+            self.classifier = nn.Sequential(
+                nn.Flatten(),
+                nn.Linear(in_channels, hidden),
+                nn.ReLU(inplace=True),
+                nn.Dropout(config["dropout"]),
+                nn.Linear(hidden, class_cnt),
+            )
+        else:
+            self.classifier = nn.Sequential(
+                nn.Flatten(),
+                nn.Dropout(config["dropout"]),
+                nn.Linear(in_channels, class_cnt),
+            )
+
+    def forward(self, inputs):
+        features = self.features(inputs)
+        return self.classifier(self.pool(features))
+
+
+
 if __name__ == "__main__":
     print("Assign04.py")
     print("PyTorch Neural Network for Blood Cell Detection")
