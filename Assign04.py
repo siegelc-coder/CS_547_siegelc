@@ -355,6 +355,64 @@ class _ResidualClassifier(nn.Module):
         return self.classifier(self.pool(self.features(inputs)))
 
 
+class _SeparableBlock(nn.Module):
+    def __init__(self, in_channels, out_channels, batch_norm):
+        super().__init__()
+        layers = [
+            nn.Conv2d(in_channels, in_channels, kernel_size=3, padding=1,
+                      groups=in_channels, bias=False),
+        ]
+        if batch_norm:
+            layers.append(nn.BatchNorm2d(in_channels))
+        layers.append(nn.ReLU(inplace=True))
+        layers.append(nn.Conv2d(in_channels, out_channels, kernel_size=1, bias=False))
+        if batch_norm:
+            layers.append(nn.BatchNorm2d(out_channels))
+        layers.append(nn.ReLU(inplace=True))
+        layers.extend([
+            nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1,
+                      groups=out_channels, bias=False),
+        ])
+        if batch_norm:
+            layers.append(nn.BatchNorm2d(out_channels))
+        layers.extend([
+            nn.ReLU(inplace=True),
+            nn.Conv2d(out_channels, out_channels, kernel_size=1, bias=False),
+        ])
+        if batch_norm:
+            layers.append(nn.BatchNorm2d(out_channels))
+        layers.extend([nn.ReLU(inplace=True), nn.MaxPool2d(kernel_size=2)])
+        self.layers = nn.Sequential(*layers)
+
+    def forward(self, inputs):
+        return self.layers(inputs)
+
+
+class _SeparableClassifier(nn.Module):
+    def __init__(self, config, class_cnt):
+        super().__init__()
+        stages = []
+        in_channels = 3
+        for out_channels in config["channels"]:
+            stages.append(_SeparableBlock(in_channels, out_channels, config["batch_norm"]))
+            in_channels = out_channels
+        self.features = nn.Sequential(*stages)
+        self.pool = nn.AdaptiveAvgPool2d((1, 1))
+        hidden = config["head_hidden"]
+        if hidden:
+            self.classifier = nn.Sequential(
+                nn.Flatten(),
+                nn.Linear(in_channels, hidden),
+                nn.ReLU(inplace=True),
+                nn.Dropout(config["dropout"]),
+                nn.Linear(hidden, class_cnt),
+            )
+        else:
+            self.classifier = nn.Sequential(nn.Flatten(), nn.Linear(in_channels, class_cnt))
+
+    def forward(self, inputs):
+        return self.classifier(self.pool(self.features(inputs)))
+
 if __name__ == "__main__":
     print("Assign04.py")
     print("PyTorch Neural Network for Blood Cell Detection")
