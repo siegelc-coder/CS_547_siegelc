@@ -233,6 +233,33 @@ def _get_approach(approach_name):
         raise ValueError("Unknown approach: " + str(approach_name))
     return APPROACHES[approach_name]
 
+
+def get_approach_names():
+    return list(APPROACHES)
+
+
+def get_approach_description(approach_name):
+    return _get_approach(approach_name)["description"]
+
+
+def get_data_transform(approach_name, training):
+    approach = _get_approach(approach_name)
+    operations = [v2.ToImage(), v2.Resize((128, 128))]
+
+    if training and approach["augmentation"] in ("light", "strong"):
+        operations.extend([
+            v2.RandomHorizontalFlip(),
+            v2.RandomVerticalFlip(),
+        ])
+    if training and approach["augmentation"] == "strong":
+        operations.extend([
+            v2.RandomRotation(15),
+            v2.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.15),
+        ])
+
+    operations.append(v2.ToDtype(torch.float32, scale=True))
+    return v2.Compose(operations)
+
 if __name__ == "__main__":
     print("Assign04.py")
     print("PyTorch Neural Network for Blood Cell Detection")
