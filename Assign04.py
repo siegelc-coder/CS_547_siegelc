@@ -441,6 +441,82 @@ def _create_optimizer(config, model):
         return optim.RMSprop(model.parameters(), momentum=0.9, **common)
     raise ValueError("Unknown optimizer: " + str(name))
 
+
+def train_model(approach_name, model, device, train_dataloader, val_dataloader):
+    config = _get_approach(approach_name)
+    criterion = nn.CrossEntropyLoss()
+    optimizer = _create_optimizer(config, model)
+    scheduler = None
+    if config["scheduler"]:
+        scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode="min", factor=0.5, patience=2, min_lr=1e-6
+        )
+
+    best_loss = float("inf")
+    best_weights = None
+    epochs_without_improvement = 0
+
+    for epoch in range(config["epochs"]):
+        model.train()
+        train_loss = 0.0
+        train_count = 0
+        for inputs, labels in train_dataloader:
+            inputs = inputs.to(device)
+            labels = labels.to(device)
+            optimizer.zero_grad(set_to_none=True)
+            logits = model(inputs)
+            loss = criterion(logits, labels)
+            loss.backward()
+            optimizer.step()
+            train_loss += loss.item() * labels.size(0)
+            train_count += labels.size(0)
+
+        model.eval()
+        val_loss = 0.0
+        val_count = 0
+        correct = 0
+        with torch.no_grad():
+            for inputs, labels in val_dataloader:
+                inputs = inputs.to(device)
+                labels = labels.to(device)
+                logits = model(inputs)
+                loss = criterion(logits, labels)
+                val_loss += loss.item() * labels.size(0)
+                val_count += labels.size(0)
+                correct += (logits.argmax(dim=1) == labels).sum().item()
+
+        if train_count == 0 or val_count == 0:
+            raise ValueError("Training and validation dataloaders must not be empty")
+
+        train_loss /= train_count
+        val_loss /= val_count
+        val_accuracy = correct / val_count
+        if scheduler is not None:
+            scheduler.step(val_loss)
+
+        if val_loss < best_loss:
+            best_loss = val_loss
+            best_weights = {
+                name: tensor.detach().clone()
+                for name, tensor in model.state_dict().items()
+            }
+            epochs_without_improvement = 0
+        else:
+            epochs_without_improvement += 1
+
+        print(
+            "%s epoch %d/%d - train loss: %.4f - val loss: %.4f - val accuracy: %.4f"
+            % (approach_name, epoch + 1, config["epochs"], train_loss, val_loss, val_accuracy)
+        )
+        if epochs_without_improvement >= config["patience"]:
+            print("Early stopping:", approach_name)
+            break
+
+    if best_weights is None:
+        raise RuntimeError("Training did not produce a best model checkpoint")
+    model.load_state_dict(best_weights)
+    return model
+
 if __name__ == "__main__":
     print("Assign04.py")
     print("PyTorch Neural Network for Blood Cell Detection")
