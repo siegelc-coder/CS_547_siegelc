@@ -413,6 +413,34 @@ class _SeparableClassifier(nn.Module):
     def forward(self, inputs):
         return self.classifier(self.pool(self.features(inputs)))
 
+
+def create_model(approach_name, class_cnt):
+    config = _get_approach(approach_name)
+    if class_cnt <= 0:
+        raise ValueError("class_cnt must be positive")
+    if config["architecture"] == "residual":
+        return _ResidualClassifier(config, class_cnt)
+    if config["architecture"] == "separable":
+        return _SeparableClassifier(config, class_cnt)
+    return _StandardClassifier(config, class_cnt)
+
+
+def _create_optimizer(config, model):
+    name = config["optimizer"]
+    common = {
+        "lr": config["learning_rate"],
+        "weight_decay": config["weight_decay"],
+    }
+    if name == "adam":
+        return optim.Adam(model.parameters(), **common)
+    if name == "adamw":
+        return optim.AdamW(model.parameters(), **common)
+    if name == "sgd":
+        return optim.SGD(model.parameters(), momentum=0.9, **common)
+    if name == "rmsprop":
+        return optim.RMSprop(model.parameters(), momentum=0.9, **common)
+    raise ValueError("Unknown optimizer: " + str(name))
+
 if __name__ == "__main__":
     print("Assign04.py")
     print("PyTorch Neural Network for Blood Cell Detection")
