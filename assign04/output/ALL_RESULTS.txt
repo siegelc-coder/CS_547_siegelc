@@ -1,0 +1,548 @@
+****************************************
+APPROACHES: 
+****************************************
+
+* CNN_Small
+	 Compact three-stage CNN with Adam and a small classifier head.
+
+* CNN_Deep
+	 Four-stage batch-normalized CNN trained with AdamW and a plateau scheduler.
+
+* CNN_Wide
+	 Wider three-stage CNN optimized with momentum SGD.
+
+* CNN_Augment
+	 Batch-normalized CNN with flips, rotations, and color augmentation.
+
+* CNN_Residual
+	 Residual CNN with identity shortcuts and AdamW.
+
+* CNN_Separable
+	 Depthwise-separable convolutional network with four stages.
+
+* CNN_GAP
+	 Four-stage CNN using global average pooling and no dense hidden layer.
+
+* CNN_SGD_Aug
+	 Batch-normalized CNN with light augmentation and momentum SGD.
+
+****************************************
+RESULTS:
+****************************************
+APPROACH	TRAINING_accuracy	TRAINING_f1	TRAINING_f1_merged	VALIDATION_accuracy	VALIDATION_f1	VALIDATION_f1_merged	TESTING_accuracy	TESTING_f1	TESTING_f1_merged
+CNN_Small	0.3300	0.2394	0.2774	0.3075	0.2225	0.2633	0.3071	0.2167	0.2604
+CNN_Deep	0.8400	0.8311	0.9148	0.8050	0.7953	0.8898	0.8021	0.7909	0.8892
+CNN_Wide	0.1250	0.0278	0.0317	0.1250	0.0278	0.0317	0.1250	0.0278	0.0317
+CNN_Augment	0.7425	0.7280	0.7819	0.7300	0.7193	0.7741	0.7338	0.7169	0.7735
+CNN_Residual	0.9258	0.9256	0.9774	0.8875	0.8867	0.9378	0.8733	0.8728	0.9383
+CNN_Separable	0.9650	0.9647	0.9886	0.8525	0.8532	0.9109	0.8542	0.8531	0.9159
+CNN_GAP	0.8783	0.8722	0.9539	0.8225	0.8144	0.9042	0.8317	0.8247	0.9132
+CNN_SGD_Aug	0.7675	0.7457	0.8421	0.7375	0.7192	0.8173	0.7475	0.7266	0.8228
+
+(f1 = macro F1 over all 8 classes)
+(f1_merged = macro F1 with band and segmented neutrophils as ONE class)
+
+****************************************
+TESTING CONFUSION MATRICES:
+(rows = true class, columns = predicted class)
+****************************************
+* CNN_Small
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	21	19	11	0	0	34	3	212
+BA	9	64	20	0	0	14	188	5
+EO	31	64	37	0	0	96	19	53
+ERB	15	5	4	0	0	12	11	253
+IG	8	42	18	0	0	13	209	10
+LY	29	63	33	0	0	70	40	65
+MO	0	13	0	0	0	0	287	0
+SNE	10	8	6	0	0	16	2	258
+
+* CNN_Deep
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	85	3	1	1	11	1	1	197
+BA	0	290	0	1	6	3	0	0
+EO	0	5	295	0	0	0	0	0
+ERB	2	2	1	252	9	33	1	0
+IG	20	14	0	1	193	12	58	2
+LY	2	0	0	12	3	276	7	0
+MO	1	1	0	0	19	6	273	0
+SNE	39	0	0	0	0	0	0	261
+
+* CNN_Wide
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	0	0	0	0	0	0	300	0
+BA	0	0	0	0	0	0	300	0
+EO	0	0	0	0	0	0	300	0
+ERB	0	0	0	0	0	0	300	0
+IG	0	0	0	0	0	0	300	0
+LY	0	0	0	0	0	0	300	0
+MO	0	0	0	0	0	0	300	0
+SNE	0	0	0	0	0	0	300	0
+
+* CNN_Augment
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	161	10	5	9	11	2	3	99
+BA	1	248	7	0	7	18	19	0
+EO	0	9	291	0	0	0	0	0
+ERB	4	2	0	233	3	45	10	3
+IG	6	22	1	7	69	15	180	0
+LY	2	1	0	20	1	261	15	0
+MO	0	3	0	0	1	8	288	0
+SNE	82	2	0	3	3	0	0	210
+
+* CNN_Residual
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	210	6	1	2	15	0	0	66
+BA	0	296	0	0	4	0	0	0
+EO	0	5	293	1	1	0	0	0
+ERB	2	2	0	292	0	3	1	0
+IG	15	13	0	8	242	3	19	0
+LY	2	0	0	13	1	284	0	0
+MO	0	0	0	2	16	3	279	0
+SNE	98	1	0	0	1	0	0	200
+
+* CNN_Separable
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	165	1	2	8	22	0	3	99
+BA	0	283	1	0	10	1	5	0
+EO	2	0	292	0	4	0	1	1
+ERB	7	0	1	272	16	3	1	0
+IG	6	12	1	6	258	0	17	0
+LY	1	5	1	8	1	275	9	0
+MO	5	1	0	0	31	0	263	0
+SNE	56	0	0	0	2	0	0	242
+
+* CNN_GAP
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	108	5	1	3	15	1	0	167
+BA	2	277	1	0	16	3	1	0
+EO	0	3	297	0	0	0	0	0
+ERB	1	0	0	278	3	10	7	1
+IG	17	15	0	1	225	1	40	1
+LY	0	2	0	6	2	281	9	0
+MO	0	2	0	0	18	4	276	0
+SNE	42	0	0	0	4	0	0	254
+
+* CNN_SGD_Aug
+	BNE	BA	EO	ERB	IG	LY	MO	SNE
+BNE	67	2	2	4	5	4	2	214
+BA	2	264	2	1	9	22	0	0
+EO	0	5	293	1	0	0	0	1
+ERB	2	1	1	269	4	22	0	1
+IG	21	15	0	5	118	43	92	6
+LY	1	0	1	31	7	253	6	1
+MO	1	0	0	0	25	16	258	0
+SNE	24	1	0	1	0	2	0	272
+
+****************************************
+MODEL ARCHITECTURES:
+****************************************
+* CNN_Small
+_StandardClassifier(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(3, 24, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (1): ReLU(inplace=True)
+      (2): Conv2d(24, 24, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (3): ReLU(inplace=True)
+      (4): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (5): Dropout2d(p=0.075, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(24, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (1): ReLU(inplace=True)
+      (2): Conv2d(48, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (3): ReLU(inplace=True)
+      (4): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (5): Dropout2d(p=0.075, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(48, 96, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (1): ReLU(inplace=True)
+      (2): Conv2d(96, 96, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (3): ReLU(inplace=True)
+      (4): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (5): Dropout2d(p=0.075, inplace=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=96, out_features=96, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.15, inplace=False)
+    (4): Linear(in_features=96, out_features=8, bias=True)
+  )
+)
+
+* CNN_Deep
+_StandardClassifier(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(3, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.125, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.125, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.125, inplace=False)
+    )
+    (3): Sequential(
+      (0): Conv2d(128, 192, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(192, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(192, 192, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(192, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.125, inplace=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=192, out_features=128, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.25, inplace=False)
+    (4): Linear(in_features=128, out_features=8, bias=True)
+  )
+)
+
+* CNN_Wide
+_StandardClassifier(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(3, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (1): ReLU(inplace=True)
+      (2): Conv2d(48, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (3): ReLU(inplace=True)
+      (4): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (5): Dropout2d(p=0.15, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(48, 96, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (1): ReLU(inplace=True)
+      (2): Conv2d(96, 96, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (3): ReLU(inplace=True)
+      (4): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (5): Dropout2d(p=0.15, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(96, 192, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (1): ReLU(inplace=True)
+      (2): Conv2d(192, 192, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (3): ReLU(inplace=True)
+      (4): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (5): Dropout2d(p=0.15, inplace=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=192, out_features=128, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.3, inplace=False)
+    (4): Linear(in_features=128, out_features=8, bias=True)
+  )
+)
+
+* CNN_Augment
+_StandardClassifier(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(3, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.2, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.2, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.2, inplace=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=128, out_features=128, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.4, inplace=False)
+    (4): Linear(in_features=128, out_features=8, bias=True)
+  )
+)
+
+* CNN_Residual
+_ResidualClassifier(
+  (features): Sequential(
+    (0): _ResidualBlock(
+      (layers): Sequential(
+        (0): Conv2d(3, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+        (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+        (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      )
+      (shortcut): Sequential(
+        (0): Conv2d(3, 32, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      )
+      (activation): ReLU(inplace=True)
+      (pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+    )
+    (1): _ResidualBlock(
+      (layers): Sequential(
+        (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+        (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+        (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      )
+      (shortcut): Sequential(
+        (0): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      )
+      (activation): ReLU(inplace=True)
+      (pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+    )
+    (2): _ResidualBlock(
+      (layers): Sequential(
+        (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+        (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+        (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      )
+      (shortcut): Sequential(
+        (0): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      )
+      (activation): ReLU(inplace=True)
+      (pool): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Dropout(p=0.25, inplace=False)
+    (2): Linear(in_features=128, out_features=8, bias=True)
+  )
+)
+
+* CNN_Separable
+_SeparableClassifier(
+  (features): Sequential(
+    (0): _SeparableBlock(
+      (layers): Sequential(
+        (0): Conv2d(3, 3, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=3, bias=False)
+        (1): BatchNorm2d(3, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(3, 32, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (5): ReLU(inplace=True)
+        (6): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=32, bias=False)
+        (7): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (8): ReLU(inplace=True)
+        (9): Conv2d(32, 32, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (10): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (11): ReLU(inplace=True)
+        (12): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      )
+    )
+    (1): _SeparableBlock(
+      (layers): Sequential(
+        (0): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=32, bias=False)
+        (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (5): ReLU(inplace=True)
+        (6): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64, bias=False)
+        (7): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (8): ReLU(inplace=True)
+        (9): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (10): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (11): ReLU(inplace=True)
+        (12): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      )
+    )
+    (2): _SeparableBlock(
+      (layers): Sequential(
+        (0): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64, bias=False)
+        (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (5): ReLU(inplace=True)
+        (6): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128, bias=False)
+        (7): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (8): ReLU(inplace=True)
+        (9): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (10): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (11): ReLU(inplace=True)
+        (12): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      )
+    )
+    (3): _SeparableBlock(
+      (layers): Sequential(
+        (0): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128, bias=False)
+        (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (2): ReLU(inplace=True)
+        (3): Conv2d(128, 192, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (4): BatchNorm2d(192, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (5): ReLU(inplace=True)
+        (6): Conv2d(192, 192, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=192, bias=False)
+        (7): BatchNorm2d(192, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (8): ReLU(inplace=True)
+        (9): Conv2d(192, 192, kernel_size=(1, 1), stride=(1, 1), bias=False)
+        (10): BatchNorm2d(192, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+        (11): ReLU(inplace=True)
+        (12): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      )
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=192, out_features=96, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.2, inplace=False)
+    (4): Linear(in_features=96, out_features=8, bias=True)
+  )
+)
+
+* CNN_GAP
+_StandardClassifier(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(3, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.1, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.1, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.1, inplace=False)
+    )
+    (3): Sequential(
+      (0): Conv2d(128, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.1, inplace=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Dropout(p=0.2, inplace=False)
+    (2): Linear(in_features=256, out_features=8, bias=True)
+  )
+)
+
+* CNN_SGD_Aug
+_StandardClassifier(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(3, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.15, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.15, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout2d(p=0.15, inplace=False)
+    )
+  )
+  (pool): AdaptiveAvgPool2d(output_size=(1, 1))
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=128, out_features=96, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.3, inplace=False)
+    (4): Linear(in_features=96, out_features=8, bias=True)
+  )
+)
+
