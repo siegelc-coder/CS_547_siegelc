@@ -311,6 +311,49 @@ class _StandardClassifier(nn.Module):
         return self.classifier(self.pool(features))
 
 
+class _ResidualBlock(nn.Module):
+    def __init__(self, in_channels, out_channels, batch_norm):
+        super().__init__()
+        self.layers = nn.Sequential(
+            *_conv_unit(in_channels, out_channels, batch_norm),
+            nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1,
+                      bias=not batch_norm),
+            *( [nn.BatchNorm2d(out_channels)] if batch_norm else [] ),
+        )
+        self.shortcut = (
+            nn.Identity()
+            if in_channels == out_channels
+            else nn.Sequential(
+                nn.Conv2d(in_channels, out_channels, kernel_size=1, bias=False),
+                *( [nn.BatchNorm2d(out_channels)] if batch_norm else [] ),
+            )
+        )
+        self.activation = nn.ReLU(inplace=True)
+        self.pool = nn.MaxPool2d(kernel_size=2)
+
+    def forward(self, inputs):
+        return self.pool(self.activation(self.layers(inputs) + self.shortcut(inputs)))
+
+
+class _ResidualClassifier(nn.Module):
+    def __init__(self, config, class_cnt):
+        super().__init__()
+        stages = []
+        in_channels = 3
+        for out_channels in config["channels"]:
+            stages.append(_ResidualBlock(in_channels, out_channels, config["batch_norm"]))
+            in_channels = out_channels
+        self.features = nn.Sequential(*stages)
+        self.pool = nn.AdaptiveAvgPool2d((1, 1))
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Dropout(config["dropout"]),
+            nn.Linear(in_channels, class_cnt),
+        )
+
+    def forward(self, inputs):
+        return self.classifier(self.pool(self.features(inputs)))
+
 
 if __name__ == "__main__":
     print("Assign04.py")
