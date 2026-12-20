@@ -130,4 +130,4 @@ Training saves weights to `assign04/output/model_<approach>.pth`; evaluation out
 
 #### References
 
-All eight classifiers are built from scratch; no external model architecture or code was copied. AI assistance: Copilot (Copilot SDK in VS Code) helped draft the approach configurations, model architectures, data transforms, training loop, and this README description. The code was checked against the assignment requirements and should be reviewed before submission.
+All eight classifiers are built from scratch; no external model architecture or code was copied. AI assistance: Copilot (Copilot SDK in VS Code) helped draft the approach configurations, model architectures, data transforms, training loop, and this README description. 
